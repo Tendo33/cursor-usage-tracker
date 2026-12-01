@@ -6,7 +6,7 @@
 
 不用再靠猜，也不用翻日志；已用多少、还剩多少，一眼就能看到。
 
-[![Version](https://img.shields.io/badge/Version-1.1.4-16A34A?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/Version-1.1.5-16A34A?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-2563EB?style=flat-square&logo=visualstudiocode&logoColor=white)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](src)
 [![SQLite](https://img.shields.io/badge/sql.js-2GiB%2B_降级-7C3AED?style=flat-square&logo=sqlite&logoColor=white)](src)
@@ -307,6 +307,13 @@ npm run package         # 生成 .vsix
 ```
 
 ## 更新记录
+
+### 1.1.5
+
+- **修复：** 刷新进行中保留上一次用量；点击状态栏即可刷新；释放时卸下配置监听。
+- **修复：** 刷新间隔最短 30 秒，并归一化阈值。
+- **修复：** 用量刷新单飞，失败时露出错误。
+- **依赖：** 升级 uuid、@azure/identity、esbuild、@vscode/vsce、minimatch、tmp、brace-expansion、undici。
 
 ### 1.1.4
 

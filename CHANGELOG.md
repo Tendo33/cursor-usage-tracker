@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.5 — 2026-11-30
+
+### 修复
+
+- 刷新进行中保留上一次用量；点击状态栏即可刷新；释放时卸下配置监听
+- 刷新间隔最短 30 秒，并归一化阈值
+- 用量刷新单飞，失败时露出错误
+
+### 依赖
+
+- 升级 uuid、@azure/identity、esbuild、@vscode/vsce、minimatch、tmp、brace-expansion、undici
+
+### 文档
+
+- README 截图收拢到 `docs/screenshots`
+
 ## 1.1.4 — 2026-05-08
 
 ### 变更

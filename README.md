@@ -6,7 +6,7 @@
 
 Read the number at a glance, hover for the breakdown, and stop guessing how close you are to the monthly limit.
 
-[![Version](https://img.shields.io/badge/Version-1.1.4-16A34A?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/Version-1.1.5-16A34A?style=flat-square)](package.json)
 [![Platform](https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-2563EB?style=flat-square&logo=visualstudiocode&logoColor=white)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](src)
 [![SQLite](https://img.shields.io/badge/sql.js-2GiB%2B_fallback-7C3AED?style=flat-square&logo=sqlite&logoColor=white)](src)
@@ -93,7 +93,7 @@ npm run compile
 npm run package
 ```
 
-This generates a file like `cursor-usage-tracker-1.1.4.vsix` in the project root.
+This generates a file like `cursor-usage-tracker-1.1.5.vsix` in the project root.
 
 Then install it in Cursor or VS Code:
 
@@ -307,6 +307,13 @@ npm run package         # produce .vsix
 ```
 
 ## Changelog
+
+### 1.1.5
+
+- **Fix:** Keep the last usage value while a refresh is in flight, make the status bar click refresh, and dispose the configuration listener.
+- **Fix:** Enforce a 30-second minimum refresh interval and normalize thresholds.
+- **Fix:** Single-flight usage refresh, and surface refresh errors.
+- **Deps:** Security bumps for uuid, @azure/identity, esbuild, @vscode/vsce, minimatch, tmp, brace-expansion, and undici.
 
 ### 1.1.4
 
