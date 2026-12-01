@@ -26,6 +26,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Ban unexplained type and lint suppressions
+        run: |
+          if grep -rnE '@ts-(ignore|nocheck)|eslint-disable' src tests --include='*.ts'; then
+            echo "::error::Fix the type or lint error instead of suppressing it."
+            exit 1
+          fi
+
       - name: Compile extension (esbuild)
         run: npm run compile
 
