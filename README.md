@@ -1,164 +1,148 @@
 <div align="center">
 
-# Cursor Usage Tracker
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
+  <img alt="Cursor Usage Tracker" src="docs/assets/hero-light.svg" width="100%">
+</picture>
 
-**See how much of your Cursor quota is left, right in the status bar.**
+<br/>
 
-Read the number at a glance, hover for the breakdown, and stop guessing how close you are to the monthly limit.
+<p><strong>Keep your Cursor quota visible in the status bar with dual-track USD credit and legacy request detection, monospace hover breakdowns, and 2 GiB+ SQLite fallback.</strong></p>
 
-[![Version](https://img.shields.io/badge/Version-1.1.5-16A34A?style=flat-square)](package.json)
-[![Platform](https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-2563EB?style=flat-square&logo=visualstudiocode&logoColor=white)](package.json)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)](src)
-[![SQLite](https://img.shields.io/badge/sql.js-2GiB%2B_fallback-7C3AED?style=flat-square&logo=sqlite&logoColor=white)](src)
-[![License](https://img.shields.io/badge/License-MIT-2EA043?style=flat-square)](LICENSE)
+<p>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.5-14B8A6?style=flat-square&labelColor=18181B" alt="Version 1.1.5" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-27272A?style=flat-square&labelColor=18181B&logo=visualstudiocode&logoColor=E4E4E7" alt="Cursor | VS Code 1.85+" /></a>
+  <a href="src"><img src="https://img.shields.io/badge/TypeScript-5.3-27272A?style=flat-square&labelColor=18181B&logo=typescript&logoColor=E4E4E7" alt="TypeScript" /></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/SQLite-2GiB%2B_fallback-27272A?style=flat-square&labelColor=18181B&logo=sqlite&logoColor=E4E4E7" alt="2GiB+ SQLite Fallback" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3F3F46?style=flat-square&labelColor=18181B" alt="License MIT" /></a>
+</p>
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
+<p>
+  <a href="#quick-start">Quick Start</a> &nbsp;&middot;&nbsp;
+  <a href="#capabilities">Capabilities</a> &nbsp;&middot;&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;&middot;&nbsp;
+  <a href="#reference">Reference</a>
+</p>
 
-<sub>[中文](README_en.md) · English</sub>
-
-<img src="docs/screenshots/main-status-bar.png" alt="The status bar showing 49/500 used with a progress bar, and the hover card with tokens and the reset date" width="300">
+<sub><a href="README_en.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong></sub>
 
 </div>
 
 ---
 
-This project is for people who use Cursor heavily and keep checking whether they still have room in the month. Instead of opening logs, guessing, or waiting until requests start failing, you get a status bar indicator such as `🟢 120/500`, plus a hover card with requests, token usage, and the next reset date.
-
 > [!IMPORTANT]
-> This extension is not an official Cursor integration. It reads local Cursor data on your machine, then requests usage from Cursor endpoints (legacy `GET https://cursor.com/api/usage`, newer `POST https://api2.cursor.sh/.../GetCurrentPeriodUsage`, plus `GET https://cursor.com/api/auth/stripe` for plan metadata).
+> This is an **unofficial** extension. Everything runs locally on your machine with no intermediary server: it reads your local Cursor session files and queries Cursor's own endpoints directly (`GET /api/usage`, `POST .../GetCurrentPeriodUsage`, and `GET /api/auth/stripe`).
 
-## Why this exists
+## Capabilities
 
-Cursor users usually notice quota problems too late. By the time you realize something is off, you are already close to the limit or out of it. This extension keeps the number visible where it belongs: in the editor, all the time, without asking you to dig through config files or browser tabs.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 · Dual-Track Auto Detection</h3>
+      Automatically detects whether your account runs on legacy request counts (500 / 2000 req/mo) or USD credit (Free, Pro, Pro+, Ultra, Team) using a legacy-first strategy. When Cursor returns <code>apiPercentUsed</code>, the status bar defaults to the API rail.
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 · Status Bar & Hover Card</h3>
+      Choose from 4 templates (<code>percent</code>, <code>amount</code>, <code>amount_with_reset</code>, <code>amount_with_plan</code>) with configurable green/yellow/red thresholds. Hover for monospace 24-char ASCII bars (Total / Auto + Composer / API) and the <code>Renews</code> cycle end date.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 · Single-Flight Refresh & Resilience</h3>
+      Single-flight refresh preserves the previous reading while fetching and enforces a 30-second minimum interval. Queries all three endpoints in parallel, retries transient network errors and 401 token caches, and marks partial data with a trailing <code>…</code>.
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 · 2 GiB+ SQLite Fallback</h3>
+      Reads <code>cursorAuth/accessToken</code> from <code>state.vscdb</code> via in-memory <code>sql.js</code>, and automatically falls back to local Python <code>sqlite3</code> whenever Node.js hits <code>ERR_FS_FILE_TOO_LARGE</code> on databases at or above 2 GiB.
+    </td>
+  </tr>
+</table>
 
-It is also built for the less pleasant edge case that shows up on long-lived machines: oversized `state.vscdb` files. Starting with `1.0.2`, the extension can fall back to Python's `sqlite3` when Node.js hits the `ERR_FS_FILE_TOO_LARGE` limit on databases at or above 2 GiB.
+<div align="center">
+  <img src="docs/screenshots/main-status-bar.png" alt="Status bar showing 49/500 used with progress bar and hover card displaying token usage and reset date" width="320">
+  <br/>
+  <sub>Status bar indicator with traffic-light level and compact hover breakdown</sub>
+</div>
 
-## Highlights
+### Supported Plans
 
-- Status bar usage indicator with traffic-light levels
-- Hover tooltip with usage breakdown, reset time, and (for USD) Total / Auto / API bar lines
-- Automatic refresh every 5 minutes by default
-- Local user ID discovery across Windows, macOS, and Linux paths
-- Automatic access token lookup from Cursor's SQLite storage
-- Large database fallback for `state.vscdb >= 2 GiB`
-- Simple settings, no extra service or dashboard required
+| Billing Track | Plan | Typical Status Bar (`amount`) | Notes |
+| --- | --- | --- | --- |
+| Request count (legacy) | Legacy Pro / Business | `🟢 0/500` · `🟡 1200/2000` | Selected automatically when `maxRequestUsage > 0` |
+| USD credit | Free | `🔵 Free` | No fixed included dollar cap |
+| USD credit | Pro / Pro+ / Team | `🟢 $0.00/$20` · `🟢 $0.00/$70` | Uses total used when no API split is present |
+| USD credit | Ultra (`$400` included) | `🔴 $344.00/$400` (API 86%) or `🟢 $42.30/$400` | Prefers `apiPercentUsed` when returned by Cursor |
 
-## Supported Plans (Dual Track)
+> [!NOTE]
+> When `apiPercentUsed` is present, the displayed API dollar figure is `included_limit × (apiPercentUsed / 100)` against the same included pool cap, and traffic-light thresholds (`cautionThreshold` / `warningThreshold`) evaluate that same percentage. Enterprise accounts requiring an Admin API Key are not supported.
 
-This extension automatically detects which Cursor billing model your account is on and displays accordingly:
+---
 
-### Request Count Model (legacy, 500/2000 req/month)
+## Quick Start
 
-| Plan | Example |
-|---|---|
-| Legacy Pro | `🟢 0/500` |
-| Legacy Business | `🟡 1200/2000` |
-
-### USD Credit Model (new accounts, migrated late 2025)
-
-| Plan | Example (status bar `amount`, typical) |
-|---|---|
-| Free | `🔵 Free` |
-| Pro ($20/mo) | `🟢 $0.00/$20` (total; no API split in payload → same as before) |
-| Pro+ ($60/mo, $70 included) | `🟢 $0.00/$70` |
-| Ultra ($200/mo, $400 included) | With **API split** from Cursor: e.g. `🔴 $344.00/$400` when API usage is **86%** (traffic light uses **API %**). Without `apiPercentUsed`, falls back to **total** (e.g. `🟢 $42.30/$400` at ~11% total). |
-| Team member (personal view) | `🟢 $0.00/$XX` |
-
-> "Legacy-first" strategy: if the legacy API still returns valid request counts (`maxRequestUsage > 0`), the extension prefers the request-count display; otherwise it falls back to USD credit. Existing users see zero behavior change.
-
-> **API dollar amount** on the status bar is `included_limit × (apiPercentUsed / 100)` when Cursor sends `apiPercentUsed`. It is a **linear attribution to the same included cap** as the denominator, not a separate invoice line—use the dashboard for billing detail if numbers diverge slightly.
-
-> Data comes from the same internal endpoints as the Cursor web dashboard. They are unofficial and subject to change.
-
-## Status Bar Formats
-
-Configure `cursorUsageTracker.statusBarFormat` (4 templates):
-
-- `percent` — percentage only. USD: **API %** when `apiPercentUsed` exists, otherwise **total %** (e.g. `🟢 11%` or `🔴 86%`)
-- `amount` (default) — dollar amount or request count. USD: **API-attributed dollars / same included cap** when API split exists; otherwise **total used / cap** (e.g. `🟢 $42.30/$400`, legacy `🟢 0/500`)
-- `amount_with_reset` — same as `amount` plus reset countdown (`🟢 $42.30/$400 ·7d`)
-- `amount_with_plan` — same as `amount` plus plan name (`🟢 Ultra $42.30/$400`)
-
-Traffic-light thresholds (`cautionThreshold` / `warningThreshold`) apply to the **same percentage** shown in the status bar (API % when API split is present, else total %).
-
-## Quick start
-
-### Option 1: install from VSIX
-
-Build the extension:
-
-```bash
-npm install
-npm run compile
-npm run package
-```
-
-This generates a file like `cursor-usage-tracker-1.1.5.vsix` in the project root.
-
-Then install it in Cursor or VS Code:
-
-1. Open the command palette with `Ctrl+Shift+P` on Windows/Linux or `Cmd+Shift+P` on macOS.
-2. Run `Extensions: Install from VSIX...`.
-3. Select the generated `.vsix` file.
-4. Restart the editor if needed.
-
-### Option 2: run in development mode
+### Install from VSIX
 
 ```bash
 git clone https://github.com/Tendo33/cursor-usage-tracker.git
 cd cursor-usage-tracker
 npm install
 npm run compile
+npm run package
 ```
 
-Then press `F5` in VS Code or Cursor to launch an Extension Development Host.
+This builds `cursor-usage-tracker-1.1.5.vsix` in the repository root. Install it inside Cursor or VS Code:
 
-## What you will see
+1. Open the Command Palette (`Cmd+Shift+P` on macOS, `Ctrl+Shift+P` on Windows/Linux).
+2. Run `Extensions: Install from VSIX...` and select the generated `.vsix` file.
+3. Reload the window if prompted.
 
-After the extension starts, the status bar may show one of the following states:
+### Run in Development Mode
 
-**Legacy accounts (request count model):**
+```bash
+npm install
+npm run compile
+```
 
-- `🟢 120/500`: low usage
-- `🟡 260/500`: medium usage
-- `🔴 410/500`: high usage
+Press `F5` in Cursor or VS Code to launch an Extension Development Host.
 
-**New accounts (USD credit model):**
+> [!TIP]
+> Click the status bar item directly at any time to trigger a manual refresh (`cursor-usage-tracker.refresh`), or open the Command Palette and run `cursor-usage-tracker.showLogs` to inspect lookup and API logs.
 
-- `🟢 $42.30/$400`: Ultra (or similar) when only **total** breakdown is available—same style as before
-- `🔴 $344.00/$400`: Ultra when Cursor sends **API** usage (e.g. 86% of the included pool—red if above your `warningThreshold`)
-- `🟡 $14.00/$20`: Pro user approaching caution (total-based if no API split)
-- `🔴 $18.00/$20`: Pro user near warning
-- `🔵 Free`: Free tier (no fixed limit)
+---
 
-**Common states:**
+## Architecture
 
-- `$(sync~spin) Loading...`: fetching data
-- `$(warning) No ID`: user ID could not be found locally
-- `$(warning) Re-login`: session expired, please log into Cursor again
-- `$(warning) Network`: all APIs failed, check the logs
-- Trailing ` …`: some endpoints failed but other data is still rendered
+On `onStartupFinished`, the extension locates your local `user_*` identifier, reads `cursorAuth/accessToken` from `state.vscdb` (falling back to Python `sqlite3` past 2 GiB), queries all three Cursor endpoints in parallel, and merges the responses into one `AccountSnapshot`.
 
-Hovering the item shows a compact summary with:
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#18181B', 'primaryTextColor': '#F4F4F5', 'primaryBorderColor': '#3F3F46', 'lineColor': '#71717A', 'secondaryColor': '#27272A', 'tertiaryColor': '#09090B', 'fontFamily': 'ui-sans-serif, system-ui, sans-serif'}}}%%
+flowchart LR
+    A["Local User ID<br/>sentry/*.json or storage.json"] --> B["Access Token<br/>state.vscdb (sql.js / Python 2GiB+)"]
+    B --> C["Parallel Cursor APIs<br/>legacy · period usage · stripe"]
+    C --> D["AccountSnapshot<br/>legacy-first + API rail"]
+    D --> E["Status Bar & Hover Card<br/>4 templates + 24-char bars"]
 
-- Plan name + subscription status (active / trialing / cancelled / past_due)
-- **USD credit:** monospace `text` block with **Included pool** (`$used / $cap`, **total %**) when a cap exists, then **Total / Auto + Composer / API** (padded titles + 24-char ASCII bars). Missing split fields show `—` on the bar line. **Renews:** cycle end date only (no range or day countdown).
-- **Legacy request count:** used / max / percent + one progress bar; **Renews:** cycle end date only
-- Prepaid balance (if any)
-- Warnings (over_limit / payment_failed / pending_cancellation / trialing)
+    classDef surface fill:#18181B,stroke:#3F3F46,color:#F4F4F5,stroke-width:1.2px
+    classDef accent fill:#14B8A6,stroke:#14B8A6,color:#09090B,stroke-width:1.4px
+    class A,B,C,E surface
+    class D accent
+```
 
-## Configuration
+---
+
+## Reference
+
+### Configuration
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
-| `cursorUsageTracker.refreshInterval` | `number` | `300` | Auto refresh interval in seconds |
-| `cursorUsageTracker.showInStatusBar` | `boolean` | `true` | Whether to show the indicator in the status bar |
-| `cursorUsageTracker.statusBarFormat` | `string` | `amount` | Status bar template, one of `percent` / `amount` / `amount_with_reset` / `amount_with_plan` |
-| `cursorUsageTracker.cautionThreshold` | `number` | `40` | Caution threshold in percent; usage at or above shows yellow |
-| `cursorUsageTracker.warningThreshold` | `number` | `70` | Warning threshold in percent; usage at or above shows red |
-| `cursorUsageTracker.showOverLimitToast` | `boolean` | `false` | Show a system toast when usage exceeds the limit (off by default) |
-
-Example:
+| `cursorUsageTracker.refreshInterval` | `number` | `300` | Auto-refresh interval in seconds (minimum `30`, normalized automatically) |
+| `cursorUsageTracker.showInStatusBar` | `boolean` | `true` | Toggle visibility of the status bar indicator |
+| `cursorUsageTracker.statusBarFormat` | `string` | `amount` | Template: `percent` \| `amount` \| `amount_with_reset` \| `amount_with_plan` |
+| `cursorUsageTracker.cautionThreshold` | `number` | `40` | Yellow traffic-light threshold (`0`–`100`, clamped `<= warningThreshold`) |
+| `cursorUsageTracker.warningThreshold` | `number` | `70` | Red traffic-light threshold (`0`–`100`) |
+| `cursorUsageTracker.showOverLimitToast` | `boolean` | `false` | Show a notification when usage exceeds the limit |
 
 ```json
 {
@@ -167,197 +151,102 @@ Example:
   "cursorUsageTracker.statusBarFormat": "amount_with_plan",
   "cursorUsageTracker.cautionThreshold": 50,
   "cursorUsageTracker.warningThreshold": 80,
-  "cursorUsageTracker.showOverLimitToast": true
+  "cursorUsageTracker.showOverLimitToast": false
 }
 ```
 
-## How it works
+<details>
+<summary><strong>Status Bar Formats, States & Hover Card Details</strong></summary>
 
-The extension does three things:
+### Display Templates
 
-1. It finds your Cursor user ID in local storage, checking the newer `sentry` paths first.
-2. It reads `cursorAuth/accessToken` from Cursor's `state.vscdb`.
-3. It requests legacy usage, current-period usage (USD / limits / API–Auto split) and Stripe membership **in parallel**, then merges them into one snapshot for the status bar and the hover card.
+- `percent` — percentage only (`🟢 11%` or `🔴 86%`; uses API % when present on USD accounts, else total %)
+- `amount` (default) — dollars or requests (`🟢 $42.30/$400`, `🔴 $344.00/$400`, or legacy `🟢 0/500`)
+- `amount_with_reset` — `amount` plus reset countdown (`🟢 $42.30/$400 ·7d`)
+- `amount_with_plan` — `amount` plus plan label (`🟢 Ultra $42.30/$400`)
 
-Everything happens on your machine: the extension reads your local Cursor session, asks Cursor for the numbers, and renders one snapshot. There is no server of ours in the path.
+### Common Indicators
 
-```mermaid
-flowchart LR
-    A[Extension activates<br/>onStartupFinished] --> B{sentry path has<br/>the user ID?}
-    B -->|yes| C[Read user ID<br/>from sentry/*.json]
-    B -->|no| D[Fall back to<br/>storage.json]
-    C --> E[(Read accessToken<br/>from state.vscdb)]
-    D --> E
-    E --> F{Database over 2 GiB?}
-    F -->|no| G[sql.js in memory]
-    F -->|yes| H[Python sqlite3<br/>fallback]
-    G --> I[Cursor endpoints in parallel<br/>legacy usage + period usage + stripe]
-    H --> I
-    I --> J[Merge into one snapshot<br/>plan, used, cap, reset]
-    J --> K[Status bar<br/>🟢 49/500]
-    J --> L[Hover card<br/>breakdown + reset date]
+- `$(sync~spin) Loading...` — initial fetch in progress (subsequent refreshes keep the previous reading visible)
+- `$(warning) No ID` — no local `user_*` identifier found
+- `$(warning) Re-login` — session expired (401 remained after clearing cached token)
+- `$(warning) Network` — all upstream requests failed
+- Trailing ` …` — partial snapshot (some endpoints failed while others succeeded)
 
-    classDef client fill:#3B82F6,stroke:#2563EB,color:#fff,stroke-width:2px
-    classDef service fill:#10B981,stroke:#059669,color:#fff,stroke-width:2px
-    classDef data fill:#8B5CF6,stroke:#7C3AED,color:#fff,stroke-width:2px
-    classDef choice fill:#F59E0B,stroke:#D97706,color:#fff,stroke-width:2px
-    classDef external fill:#F43F5E,stroke:#E11D48,color:#fff,stroke-width:2px
+### Hover Card Contents
 
-    class A,K,L client
-    class C,D,E,G,H,J service
-    class F choice
-    class I external
-```
+- Plan name and subscription status (`active` / `trialing` / `cancelled` / `past_due`)
+- **USD credit**: monospace `text` block showing **Included pool** (`$used / $cap`, total %) plus padded **Total / Auto + Composer / API** 24-char ASCII bars (`—` when a split is absent), followed by **Renews** (cycle end date only)
+- **Legacy request count**: used / max / percent + 24-char progress bar and **Renews** cycle end date
+- Prepaid balance (when negative Stripe `customerBalance` is present) and active warnings (`over_limit`, `payment_failed`, `pending_cancellation`, `trialing`)
 
-Request shape:
+</details>
 
-```text
-GET https://cursor.com/api/usage?user={userId}
-Cookie: WorkosCursorSessionToken={userId}%3A%3A{accessToken}
-```
+<details>
+<summary><strong>Local Storage Paths & Python Fallback Order</strong></summary>
 
-For normal-sized databases, the extension uses `sql.js`. If the SQLite file is too large for `readFileSync`, it automatically falls back to Python:
+### User ID Lookup (Sentry first, then legacy storage)
 
-- Windows: tries `python`, then `py`, then `python3`
-- macOS / Linux: tries `python3`, then `python`
+- **Windows**: `%APPDATA%\Cursor\sentry\scope_v3.json`, `%APPDATA%\Cursor\sentry\session.json`, fallback `%APPDATA%\Cursor\User\globalStorage\storage.json`
+- **macOS**: `~/Library/Application Support/Cursor/sentry/*.json`
+- **Linux**: `~/.config/Cursor/sentry/*.json`
 
-## Storage paths
+### Access Token Lookup (`state.vscdb`)
 
-### User ID lookup
+- **Windows**: `%APPDATA%\Cursor\User\globalStorage\state.vscdb`
+- **macOS**: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`
+- **Linux**: `~/.config/Cursor/User/globalStorage/state.vscdb`
 
-- Windows: `%APPDATA%\Cursor\sentry\scope_v3.json`
-- Windows: `%APPDATA%\Cursor\sentry\session.json`
-- Windows legacy: `%APPDATA%\Cursor\User\globalStorage\storage.json`
-- macOS: `~/Library/Application Support/Cursor/sentry/*.json`
-- Linux: `~/.config/Cursor/sentry/*.json`
+### 2 GiB+ SQLite Fallback
 
-### Access token lookup
+When `state.vscdb` exceeds Node.js's 2 GiB `readFileSync` ceiling, the extension invokes a local Python interpreter with built-in `sqlite3`:
 
-- Windows: `%APPDATA%\Cursor\User\globalStorage\state.vscdb`
-- macOS: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`
-- Linux: `~/.config/Cursor/User/globalStorage/state.vscdb`
+- **Windows**: `python` → `py` → `python3`
+- **macOS / Linux**: `python3` → `python`
 
-## Troubleshooting
+</details>
 
-### It shows `No ID`
+<details>
+<summary><strong>Troubleshooting</strong></summary>
 
-The extension could not find a valid `user_*` identifier in local Cursor data. In practice, this usually means one of three things:
+- **Shows `No ID`**: Cursor is not signed in on this machine, your installation uses a custom data path, or local `sentry` / `storage.json` files lack a `user_*` record. Run `cursor-usage-tracker.showLogs` from the Command Palette to inspect each path checked.
+- **Shows `Re-login` or `Network`**: Your Cursor session expired (sign back into Cursor and click the status bar to refresh), `state.vscdb` could not be read, or Cursor's upstream endpoints returned an error.
+- **2 GiB+ fallback fails**: Ensure `python3` (macOS/Linux) or `python` / `py` (Windows) is available on `PATH`, then click the status bar to refresh.
 
-- Cursor has not completed login on this machine
-- the storage path changed in your installation
-- the local files exist but do not contain the expected user record
+</details>
 
-Open the command palette and run the extension's log-view command to inspect the lookup process.
-
-### It shows `Failed`
-
-That means the usage request did not come back with usable data. Common reasons include:
-
-- the access token could not be read from `state.vscdb`
-- the local token is stale and refresh did not recover it
-- the request format or upstream response changed
-
-### Large database fallback does not work
-
-If your `state.vscdb` is 2 GiB or larger, the extension relies on a local Python interpreter for fallback access. Make sure one of these commands is available on your machine:
-
-- `python`
-- `py`
-- `python3`
-
-If none of them exists, install Python 3 and refresh again.
-
-## Project structure
+<details>
+<summary><strong>Project Structure, Development & Changelog</strong></summary>
 
 ```text
 cursor-usage-tracker/
-├── README.md / README_CN.md / CHANGELOG.md
 ├── src/
-│   ├── extension.ts        # vscode entry: status bar + config + scheduler
-│   ├── auth.ts             # userId / accessToken / cookie extraction
-│   ├── cursorApi.ts        # 3 API clients + retry + mergeIntoSnapshot
-│   ├── render.ts           # pure status-bar render (dual model × 4 templates)
-│   ├── types.ts            # AccountSnapshot etc. type definitions
-│   └── sql.js.d.ts
-├── tests/
-│   ├── auth.test.js
-│   ├── cursorApi.{legacy,fetch,stripe,retry}.test.js
-│   ├── render.test.js
-│   └── fixtures/           # USD + legacy account samples
-├── out/                    # esbuild output
-├── out-tests/              # tsc test output
-├── esbuild.mjs
-├── tsconfig.json / tsconfig.test.json
-├── package.json
+│   ├── extension.ts        # VS Code entry point, status bar, single-flight scheduler
+│   ├── auth.ts             # userId / accessToken / cookie extraction + 2 GiB+ fallback
+│   ├── cursorApi.ts        # 3 parallel Cursor API clients + retry + mergeIntoSnapshot
+│   ├── render.ts           # pure status-bar & hover formatters (dual model × 4 templates)
+│   └── types.ts            # AccountSnapshot & API payload types
+├── tests/                  # 42 unit & fixture-driven regression tests
 ├── assets/                 # extension icon (referenced by package.json)
 └── docs/
-    └── screenshots/        # README screenshots
+    ├── assets/             # dual-theme hero banners
+    └── screenshots/        # status bar screenshot
 ```
-
-## Development
-
-Useful commands:
 
 ```bash
 npm install
-npm run compile         # build extension via esbuild
-npm run watch           # rebuild on change
-npm test                # compile + run unit tests (40 tests)
-npm run package         # produce .vsix
+npm run compile         # build extension bundle via esbuild
+npm run watch           # rebuild on file changes
+npm test                # compile tests (tsc) + run 42 Node.js unit tests
+npm run package         # package .vsix via vsce
 ```
 
-## Changelog
+See [CHANGELOG.md](CHANGELOG.md) for the complete version history.
 
-### 1.1.5
+</details>
 
-- **Fix:** Keep the last usage value while a refresh is in flight, make the status bar click refresh, and dispose the configuration listener.
-- **Fix:** Enforce a 30-second minimum refresh interval and normalize thresholds.
-- **Fix:** Single-flight usage refresh, and surface refresh errors.
-- **Deps:** Security bumps for uuid, @azure/identity, esbuild, @vscode/vsce, minimatch, tmp, brace-expansion, and undici.
+---
 
-### 1.1.4
-
-- **Change:** Tooltip polish—remove billing-model footer; **Renews** shows cycle end date only; USD usage in a monospace `text` block with **24-char** bars and padded row labels; legacy tooltip uses the same bar width and **Renews** line.
-- **Docs:** README / README_CN updated for the new hover layout.
-
-### 1.1.3
-
-- **Change:** When `apiPercentUsed` is present, the status bar **defaults to the API rail** (percent, attributed dollars, traffic light). Tooltip adds **Included pool** plus **Total / Auto + Composer / API** ASCII bars; settings enum descriptions updated.
-- **Docs:** README / README_CN aligned with behavior (endpoints, thresholds, hover layout).
-
-### 1.1.2
-
-- **Fix:** USD accounts where `planUsage.remaining` is missing (common on Ultra)—derive used cents from `limit` and `totalPercentUsed` (and honor optional `planUsage.used` when present) so the status bar never shows `$0.00` with a non-zero total percent.
-
-### 1.1.1
-
-- USD tooltip shows API vs Auto breakdown percentages from Cursor.
-
-### 1.1.0
-
-- Dual-track support: handles both the legacy "request count" model and the new "USD credit" model, with automatic account detection
-- Four status bar templates (percent / amount / amount_with_reset / amount_with_plan)
-- Configurable thresholds (warningThreshold / cautionThreshold) and an opt-in over-limit toast
-- Three endpoints called in parallel + automatic 401 retry + `…` suffix for partial data
-- Code split into `auth.ts` / `cursorApi.ts` / `render.ts` / `extension.ts` / `types.ts`
-- **No behavior change for existing users**: the "legacy-first" strategy preserves the v1.0.x experience
-
-### 1.0.3
-
-- retry transient TLS/network failures when requesting the Cursor usage API
-- add request timeout handling to avoid hanging refresh attempts
-- add regression tests for retryable network errors
-
-### 1.0.2
-
-- fixed failures when `state.vscdb >= 2 GiB`
-- added Python `sqlite3` fallback for oversized SQLite files
-- improved logging and failure handling
-
-### 1.0.1
-
-- initial release
-
-## License
-
-[MIT](LICENSE)
+<div align="center">
+  <sub>Licensed under <a href="LICENSE">MIT</a> &nbsp;·&nbsp; Built by <a href="https://github.com/Tendo33">Simon Sun (@Tendo33)</a></sub>
+</div>
