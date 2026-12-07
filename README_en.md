@@ -1,69 +1,42 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
-  <img alt="Cursor Usage Tracker" src="docs/assets/hero-light.svg" width="100%">
-</picture>
+<img src="docs/assets/hero.webp" alt="Cursor Usage Tracker" width="100%" />
 
-<br/>
+<br />
 
-<p><strong>在状态栏直接查看 Cursor 剩余配额：自动识别 USD Credit 与旧版请求次数双轨计费，提供等宽悬停明细与 2 GiB+ SQLite 降级读取。</strong></p>
+<h3>在状态栏实时掌握 Cursor 剩余配额——自动识别 USD Credit 与旧版请求次数双轨计费，提供等宽悬停明细与 2 GiB+ SQLite 降级读取。</h3>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.5-14B8A6?style=flat-square&labelColor=18181B" alt="Version 1.1.5" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-27272A?style=flat-square&labelColor=18181B&logo=visualstudiocode&logoColor=E4E4E7" alt="Cursor | VS Code 1.85+" /></a>
-  <a href="src"><img src="https://img.shields.io/badge/TypeScript-5.3-27272A?style=flat-square&labelColor=18181B&logo=typescript&logoColor=E4E4E7" alt="TypeScript" /></a>
-  <a href="#工作原理"><img src="https://img.shields.io/badge/SQLite-2GiB%2B_降级-27272A?style=flat-square&labelColor=18181B&logo=sqlite&logoColor=E4E4E7" alt="2GiB+ SQLite 降级" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3F3F46?style=flat-square&labelColor=18181B" alt="License MIT" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.5-14B8A6?style=flat&labelColor=0D1117" alt="Version 1.1.5" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-1F2937?style=flat&labelColor=0D1117&logo=visualstudiocode&logoColor=E5E7EB" alt="Cursor | VS Code 1.85+" /></a>
+  <a href="src"><img src="https://img.shields.io/badge/TypeScript-5.3-1F2937?style=flat&labelColor=0D1117&logo=typescript&logoColor=E5E7EB" alt="TypeScript" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1F2937?style=flat&labelColor=0D1117" alt="License MIT" /></a>
 </p>
 
 <p>
-  <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp;
-  <a href="#核心能力">核心能力</a> &nbsp;&middot;&nbsp;
-  <a href="#工作原理">工作原理</a> &nbsp;&middot;&nbsp;
+  <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
+  <a href="#核心亮点">核心亮点</a> &nbsp;·&nbsp;
+  <a href="#工作原理">工作原理</a> &nbsp;·&nbsp;
   <a href="#参考文档">参考文档</a>
 </p>
 
-<sub><strong>简体中文</strong> &nbsp;·&nbsp; <a href="README.md">English</a></sub>
+<sub><a href="README.md">English</a> &nbsp;/&nbsp; <strong>简体中文</strong></sub>
+
+<br />
+
+<img src="docs/assets/showcase.webp" alt="Cursor Usage Tracker 状态栏展示" width="100%" />
 
 </div>
-
----
 
 > [!IMPORTANT]
 > 本项目为**非官方**扩展。所有逻辑均在本地执行，不经过任何第三方中转服务器：扩展读取本机 Cursor 会话信息后，直接请求 Cursor 官方接口（`GET /api/usage`、`POST .../GetCurrentPeriodUsage` 与 `GET /api/auth/stripe`）。
 
-## 核心能力
+## 核心亮点
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>01 · 双轨计费自动识别</h3>
-      按「老优先」策略自动判断账号模型：兼容旧版请求次数（500 / 2000 次/月）与新版 USD Credit（Free、Pro、Pro+、Ultra、Team）。当接口返回 <code>apiPercentUsed</code> 时，状态栏默认以 API 分路为准。
-    </td>
-    <td width="50%" valign="top">
-      <h3>02 · 状态栏与悬停明细卡片</h3>
-      提供 4 档显示模板（<code>percent</code>、<code>amount</code>、<code>amount_with_reset</code>、<code>amount_with_plan</code>）及可配置绿/黄/红阈值；悬停显示等宽 24 格 ASCII 条形图（Total / Auto + Composer / API）与 <code>Renews</code> 周期结束日。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 · 单飞刷新与瞬态容错</h3>
-      用量刷新采用单飞控制，刷新中保留上一次有效读数并限制最短 30 秒间隔；三接口并行请求，自动重试瞬态网络异常与 401 令牌缓存，部分接口失败时保留可用数据并附 <code>…</code> 后缀。
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 · 2 GiB+ 大库自动降级</h3>
-      常规情况在内存中通过 <code>sql.js</code> 读取 <code>state.vscdb</code> 中的 <code>cursorAuth/accessToken</code>；当数据库达到或超过 2 GiB 触发 Node.js <code>ERR_FS_FILE_TOO_LARGE</code> 时，自动切换本地 Python <code>sqlite3</code> 回退读取。
-    </td>
-  </tr>
-</table>
-
-<div align="center">
-  <img src="docs/screenshots/main-status-bar.png" alt="状态栏显示 49/500 与进度条，悬停卡片里有 Token 用量和重置日期" width="320">
-  <br/>
-  <sub>状态栏红黄绿实时指示与紧凑悬停用量卡片</sub>
-</div>
+- **双轨计费自动识别** — 按「老优先」策略自动判断账号模型：兼容旧版请求次数（500 / 2000 次/月）与新版 USD Credit（Free、Pro、Pro+、Ultra、Team）。当接口返回 `apiPercentUsed` 时，状态栏默认以 API 分路为准。
+- **状态栏模板与悬停明细卡片** — 提供 4 档显示模板（`percent`、`amount`、`amount_with_reset`、`amount_with_plan`）及可配置绿/黄/红阈值；悬停显示等宽 24 格 ASCII 条形图（`Total` / `Auto + Composer` / `API`）与 `Renews` 周期结束日。
+- **单飞刷新与瞬态容错** — 用量刷新采用单飞控制，刷新中保留上一次有效读数并限制最短 30 秒间隔；三接口并行请求，自动重试瞬态网络异常与 401 令牌缓存，部分接口失败时保留可用数据并附 `…` 后缀。
+- **2 GiB+ 大库自动降级** — 常规情况在内存中通过 `sql.js` 读取 `state.vscdb` 中的 `cursorAuth/accessToken`；当数据库达到或超过 2 GiB 触发 Node.js `ERR_FS_FILE_TOO_LARGE` 时，自动切换本地 Python `sqlite3` 回退读取。
 
 ### 支持的账号类型
 
@@ -76,8 +49,6 @@
 
 > [!NOTE]
 > 当接口返回 `apiPercentUsed` 时，状态栏上的 API 金额按 `included_limit × (apiPercentUsed / 100)` 线性折算到同一 Included 额度分母上，且黄/红灯阈值（`cautionThreshold` / `warningThreshold`）也作用于该百分比。需要 Admin API Key 的 Enterprise 账号暂不支持。
-
----
 
 ## 快速开始
 
@@ -104,32 +75,25 @@ npm install
 npm run compile
 ```
 
-在 Cursor 或 VS Code 中按 `F5` 启动 Extension Development Host。
-
-> [!TIP]
-> 随时直接点击状态栏项即可手动刷新配额（`cursor-usage-tracker.refresh`）；如需排查路径或接口响应，可在命令面板运行 `查看 Cursor Usage Tracker 日志`（`cursor-usage-tracker.showLogs`）。
-
----
+在 Cursor 或 VS Code 中按 `F5` 启动 Extension Development Host。日常使用时直接点击状态栏项即可手动刷新配额（`cursor-usage-tracker.refresh`），排查路径或接口响应可在命令面板运行 `查看 Cursor Usage Tracker 日志`（`cursor-usage-tracker.showLogs`）。
 
 ## 工作原理
 
 扩展在 `onStartupFinished` 激活后，从本地读取 `user_*` 标识与 `state.vscdb` 中的 `cursorAuth/accessToken`（大库自动降级至 Python `sqlite3`），随后并行请求三个 Cursor 接口并合并为统一的 `AccountSnapshot` 快照。
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#18181B', 'primaryTextColor': '#F4F4F5', 'primaryBorderColor': '#3F3F46', 'lineColor': '#71717A', 'secondaryColor': '#27272A', 'tertiaryColor': '#09090B', 'fontFamily': 'ui-sans-serif, system-ui, sans-serif'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#111827', 'primaryTextColor': '#F9FAFB', 'primaryBorderColor': '#374151', 'lineColor': '#6B7280', 'secondaryColor': '#1F2937', 'tertiaryColor': '#0D1117', 'fontFamily': 'ui-sans-serif, system-ui, sans-serif'}}}%%
 flowchart LR
     A["本地用户 ID<br/>sentry/*.json 或 storage.json"] --> B["Access Token<br/>state.vscdb (sql.js / Python 2GiB+)"]
     B --> C["并行请求 Cursor 接口<br/>legacy · period usage · stripe"]
     C --> D["AccountSnapshot<br/>老优先 + API 分路合并"]
     D --> E["状态栏与悬停卡片<br/>4 档模板 + 24 格条形图"]
 
-    classDef surface fill:#18181B,stroke:#3F3F46,color:#F4F4F5,stroke-width:1.2px
-    classDef accent fill:#14B8A6,stroke:#14B8A6,color:#09090B,stroke-width:1.4px
+    classDef surface fill:#111827,stroke:#374151,color:#F9FAFB,stroke-width:1.2px
+    classDef accent fill:#14B8A6,stroke:#14B8A6,color:#0D1117,stroke-width:1.4px
     class A,B,C,E surface
     class D accent
 ```
-
----
 
 ## 参考文档
 
@@ -156,7 +120,7 @@ flowchart LR
 ```
 
 <details>
-<summary><strong>状态栏模板、运行状态与悬停卡片明细（Display & States）</strong></summary>
+<summary><strong>状态栏模板、运行状态与悬停卡片明细（Display &amp; States）</strong></summary>
 
 ### 4 档显示模板
 
@@ -183,7 +147,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>本地存储路径与 Python 降级顺序（Storage Paths）</strong></summary>
+<summary><strong>本地存储路径、常见问题排查与开发指南</strong></summary>
 
 ### 用户 ID 查找路径（优先 `sentry`，再退回旧路径）
 
@@ -191,32 +155,21 @@ flowchart LR
 - **macOS**：`~/Library/Application Support/Cursor/sentry/*.json`
 - **Linux**：`~/.config/Cursor/sentry/*.json`
 
-### Access Token 查找路径（`state.vscdb`）
+### Access Token 查找路径（`state.vscdb`）与 2 GiB+ 回退顺序
 
-- **Windows**：`%APPDATA%\Cursor\User\globalStorage\state.vscdb`
-- **macOS**：`~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`
-- **Linux**：`~/.config/Cursor/User/globalStorage/state.vscdb`
+- **Windows**：`%APPDATA%\Cursor\User\globalStorage\state.vscdb`（Python 回退：`python` → `py` → `python3`）
+- **macOS**：`~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`（Python 回退：`python3` → `python`）
+- **Linux**：`~/.config/Cursor/User/globalStorage/state.vscdb`（Python 回退：`python3` → `python`）
 
-### 2 GiB+ SQLite 回退顺序
+当 `state.vscdb` 超过 Node.js 2 GiB 的 `readFileSync` 上限时，扩展自动调用本机 Python 内置 `sqlite3`。
 
-当 `state.vscdb` 超过 Node.js 2 GiB 的 `readFileSync` 上限时，扩展自动调用本机 Python 内置 `sqlite3`：
-
-- **Windows**：依次尝试 `python` → `py` → `python3`
-- **macOS / Linux**：依次尝试 `python3` → `python`
-
-</details>
-
-<details>
-<summary><strong>常见问题排查（Troubleshooting）</strong></summary>
+### 常见问题排查
 
 - **显示 `No ID`**：本机 Cursor 尚未完成登录、使用了非默认数据目录，或本地 `sentry` / `storage.json` 中缺少 `user_*` 记录。请在命令面板运行 `查看 Cursor Usage Tracker 日志` 检查实际检索路径。
 - **显示 `Re-login` 或 `Network`**：本地会话已过期（请重新登录 Cursor 后点击状态栏刷新）、无法读取 `state.vscdb`，或上游接口返回错误。
 - **2 GiB+ 大库降级未生效**：确认系统 `PATH` 中存在 `python3`（macOS / Linux）或 `python` / `py`（Windows），安装后点击状态栏重试。
 
-</details>
-
-<details>
-<summary><strong>项目结构、开发命令与更新记录（Development & Changelog）</strong></summary>
+### 项目结构与开发命令
 
 ```text
 cursor-usage-tracker/
@@ -229,7 +182,7 @@ cursor-usage-tracker/
 ├── tests/                  # 42 个单元与 fixture 回归测试
 ├── assets/                 # 扩展图标（package.json 引用）
 └── docs/
-    ├── assets/             # 深浅双主题 Hero Banner
+    ├── assets/             # 启动视觉主图与展示图
     └── screenshots/        # 状态栏实机截图
 ```
 

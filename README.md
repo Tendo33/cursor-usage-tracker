@@ -1,69 +1,42 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
-  <img alt="Cursor Usage Tracker" src="docs/assets/hero-light.svg" width="100%">
-</picture>
+<img src="docs/assets/hero.webp" alt="Cursor Usage Tracker" width="100%" />
 
-<br/>
+<br />
 
-<p><strong>Keep your Cursor quota visible in the status bar with dual-track USD credit and legacy request detection, monospace hover breakdowns, and 2 GiB+ SQLite fallback.</strong></p>
+<h3>Live Cursor quota telemetry in your status bar — dual-track USD credit and legacy request detection, monospace hover bars, and 2 GiB+ SQLite fallback.</h3>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.5-14B8A6?style=flat-square&labelColor=18181B" alt="Version 1.1.5" /></a>
-  <a href="package.json"><img src="https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-27272A?style=flat-square&labelColor=18181B&logo=visualstudiocode&logoColor=E4E4E7" alt="Cursor | VS Code 1.85+" /></a>
-  <a href="src"><img src="https://img.shields.io/badge/TypeScript-5.3-27272A?style=flat-square&labelColor=18181B&logo=typescript&logoColor=E4E4E7" alt="TypeScript" /></a>
-  <a href="#architecture"><img src="https://img.shields.io/badge/SQLite-2GiB%2B_fallback-27272A?style=flat-square&labelColor=18181B&logo=sqlite&logoColor=E4E4E7" alt="2GiB+ SQLite Fallback" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-3F3F46?style=flat-square&labelColor=18181B" alt="License MIT" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Version-1.1.5-14B8A6?style=flat&labelColor=0D1117" alt="Version 1.1.5" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/Cursor_%7C_VS_Code-1.85%2B-1F2937?style=flat&labelColor=0D1117&logo=visualstudiocode&logoColor=E5E7EB" alt="Cursor | VS Code 1.85+" /></a>
+  <a href="src"><img src="https://img.shields.io/badge/TypeScript-5.3-1F2937?style=flat&labelColor=0D1117&logo=typescript&logoColor=E5E7EB" alt="TypeScript" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1F2937?style=flat&labelColor=0D1117" alt="License MIT" /></a>
 </p>
 
 <p>
-  <a href="#quick-start">Quick Start</a> &nbsp;&middot;&nbsp;
-  <a href="#capabilities">Capabilities</a> &nbsp;&middot;&nbsp;
-  <a href="#architecture">Architecture</a> &nbsp;&middot;&nbsp;
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#highlights">Highlights</a> &nbsp;·&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;·&nbsp;
   <a href="#reference">Reference</a>
 </p>
 
-<sub><a href="README_en.md">简体中文</a> &nbsp;·&nbsp; <strong>English</strong></sub>
+<sub><strong>English</strong> &nbsp;/&nbsp; <a href="README_en.md">简体中文</a></sub>
+
+<br />
+
+<img src="docs/assets/showcase.webp" alt="Cursor Usage Tracker Status Bar Showcase" width="100%" />
 
 </div>
-
----
 
 > [!IMPORTANT]
 > This is an **unofficial** extension. Everything runs locally on your machine with no intermediary server: it reads your local Cursor session files and queries Cursor's own endpoints directly (`GET /api/usage`, `POST .../GetCurrentPeriodUsage`, and `GET /api/auth/stripe`).
 
-## Capabilities
+## Highlights
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>01 · Dual-Track Auto Detection</h3>
-      Automatically detects whether your account runs on legacy request counts (500 / 2000 req/mo) or USD credit (Free, Pro, Pro+, Ultra, Team) using a legacy-first strategy. When Cursor returns <code>apiPercentUsed</code>, the status bar defaults to the API rail.
-    </td>
-    <td width="50%" valign="top">
-      <h3>02 · Status Bar & Hover Card</h3>
-      Choose from 4 templates (<code>percent</code>, <code>amount</code>, <code>amount_with_reset</code>, <code>amount_with_plan</code>) with configurable green/yellow/red thresholds. Hover for monospace 24-char ASCII bars (Total / Auto + Composer / API) and the <code>Renews</code> cycle end date.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 · Single-Flight Refresh & Resilience</h3>
-      Single-flight refresh preserves the previous reading while fetching and enforces a 30-second minimum interval. Queries all three endpoints in parallel, retries transient network errors and 401 token caches, and marks partial data with a trailing <code>…</code>.
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 · 2 GiB+ SQLite Fallback</h3>
-      Reads <code>cursorAuth/accessToken</code> from <code>state.vscdb</code> via in-memory <code>sql.js</code>, and automatically falls back to local Python <code>sqlite3</code> whenever Node.js hits <code>ERR_FS_FILE_TOO_LARGE</code> on databases at or above 2 GiB.
-    </td>
-  </tr>
-</table>
-
-<div align="center">
-  <img src="docs/screenshots/main-status-bar.png" alt="Status bar showing 49/500 used with progress bar and hover card displaying token usage and reset date" width="320">
-  <br/>
-  <sub>Status bar indicator with traffic-light level and compact hover breakdown</sub>
-</div>
+- **Dual-track billing auto-detection** — Detects whether your account runs on legacy request counts (500 / 2000 req/mo) or USD credit (Free, Pro, Pro+, Ultra, Team) using a legacy-first strategy. When Cursor returns `apiPercentUsed`, the status bar defaults to the API rail.
+- **Status bar templates & hover breakdown** — Choose from 4 display templates (`percent`, `amount`, `amount_with_reset`, `amount_with_plan`) with configurable green/yellow/red thresholds. Hover for monospace 24-char ASCII bars (`Total` / `Auto + Composer` / `API`) and the `Renews` cycle end date.
+- **Single-flight refresh & fault tolerance** — Single-flight refresh preserves the previous reading while fetching and enforces a 30-second minimum interval. Queries all three endpoints in parallel, retries transient network errors and 401 token caches, and marks partial snapshots with a trailing `…`.
+- **2 GiB+ SQLite fallback** — Reads `cursorAuth/accessToken` from `state.vscdb` via in-memory `sql.js`, and automatically falls back to local Python `sqlite3` whenever Node.js hits `ERR_FS_FILE_TOO_LARGE` on databases at or above 2 GiB.
 
 ### Supported Plans
 
@@ -76,8 +49,6 @@
 
 > [!NOTE]
 > When `apiPercentUsed` is present, the displayed API dollar figure is `included_limit × (apiPercentUsed / 100)` against the same included pool cap, and traffic-light thresholds (`cautionThreshold` / `warningThreshold`) evaluate that same percentage. Enterprise accounts requiring an Admin API Key are not supported.
-
----
 
 ## Quick Start
 
@@ -104,32 +75,25 @@ npm install
 npm run compile
 ```
 
-Press `F5` in Cursor or VS Code to launch an Extension Development Host.
-
-> [!TIP]
-> Click the status bar item directly at any time to trigger a manual refresh (`cursor-usage-tracker.refresh`), or open the Command Palette and run `cursor-usage-tracker.showLogs` to inspect lookup and API logs.
-
----
+Press `F5` in Cursor or VS Code to launch an Extension Development Host. Click the status bar item at any time for a manual refresh (`cursor-usage-tracker.refresh`), or run `cursor-usage-tracker.showLogs` from the Command Palette to inspect lookup paths and API responses.
 
 ## Architecture
 
 On `onStartupFinished`, the extension locates your local `user_*` identifier, reads `cursorAuth/accessToken` from `state.vscdb` (falling back to Python `sqlite3` past 2 GiB), queries all three Cursor endpoints in parallel, and merges the responses into one `AccountSnapshot`.
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#18181B', 'primaryTextColor': '#F4F4F5', 'primaryBorderColor': '#3F3F46', 'lineColor': '#71717A', 'secondaryColor': '#27272A', 'tertiaryColor': '#09090B', 'fontFamily': 'ui-sans-serif, system-ui, sans-serif'}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'primaryColor': '#111827', 'primaryTextColor': '#F9FAFB', 'primaryBorderColor': '#374151', 'lineColor': '#6B7280', 'secondaryColor': '#1F2937', 'tertiaryColor': '#0D1117', 'fontFamily': 'ui-sans-serif, system-ui, sans-serif'}}}%%
 flowchart LR
     A["Local User ID<br/>sentry/*.json or storage.json"] --> B["Access Token<br/>state.vscdb (sql.js / Python 2GiB+)"]
     B --> C["Parallel Cursor APIs<br/>legacy · period usage · stripe"]
     C --> D["AccountSnapshot<br/>legacy-first + API rail"]
     D --> E["Status Bar & Hover Card<br/>4 templates + 24-char bars"]
 
-    classDef surface fill:#18181B,stroke:#3F3F46,color:#F4F4F5,stroke-width:1.2px
-    classDef accent fill:#14B8A6,stroke:#14B8A6,color:#09090B,stroke-width:1.4px
+    classDef surface fill:#111827,stroke:#374151,color:#F9FAFB,stroke-width:1.2px
+    classDef accent fill:#14B8A6,stroke:#14B8A6,color:#0D1117,stroke-width:1.4px
     class A,B,C,E surface
     class D accent
 ```
-
----
 
 ## Reference
 
@@ -156,7 +120,7 @@ flowchart LR
 ```
 
 <details>
-<summary><strong>Status Bar Formats, States & Hover Card Details</strong></summary>
+<summary><strong>Display Templates, Status States &amp; Hover Card Details</strong></summary>
 
 ### Display Templates
 
@@ -183,7 +147,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>Local Storage Paths & Python Fallback Order</strong></summary>
+<summary><strong>Local Storage Paths, Troubleshooting &amp; Development</strong></summary>
 
 ### User ID Lookup (Sentry first, then legacy storage)
 
@@ -191,32 +155,21 @@ flowchart LR
 - **macOS**: `~/Library/Application Support/Cursor/sentry/*.json`
 - **Linux**: `~/.config/Cursor/sentry/*.json`
 
-### Access Token Lookup (`state.vscdb`)
+### Access Token Lookup (`state.vscdb`) &amp; 2 GiB+ Fallback
 
-- **Windows**: `%APPDATA%\Cursor\User\globalStorage\state.vscdb`
-- **macOS**: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb`
-- **Linux**: `~/.config/Cursor/User/globalStorage/state.vscdb`
+- **Windows**: `%APPDATA%\Cursor\User\globalStorage\state.vscdb` (Python fallback: `python` → `py` → `python3`)
+- **macOS**: `~/Library/Application Support/Cursor/User/globalStorage/state.vscdb` (Python fallback: `python3` → `python`)
+- **Linux**: `~/.config/Cursor/User/globalStorage/state.vscdb` (Python fallback: `python3` → `python`)
 
-### 2 GiB+ SQLite Fallback
+When `state.vscdb` exceeds Node.js's 2 GiB `readFileSync` ceiling, the extension invokes a local Python interpreter with built-in `sqlite3`.
 
-When `state.vscdb` exceeds Node.js's 2 GiB `readFileSync` ceiling, the extension invokes a local Python interpreter with built-in `sqlite3`:
-
-- **Windows**: `python` → `py` → `python3`
-- **macOS / Linux**: `python3` → `python`
-
-</details>
-
-<details>
-<summary><strong>Troubleshooting</strong></summary>
+### Troubleshooting
 
 - **Shows `No ID`**: Cursor is not signed in on this machine, your installation uses a custom data path, or local `sentry` / `storage.json` files lack a `user_*` record. Run `cursor-usage-tracker.showLogs` from the Command Palette to inspect each path checked.
 - **Shows `Re-login` or `Network`**: Your Cursor session expired (sign back into Cursor and click the status bar to refresh), `state.vscdb` could not be read, or Cursor's upstream endpoints returned an error.
 - **2 GiB+ fallback fails**: Ensure `python3` (macOS/Linux) or `python` / `py` (Windows) is available on `PATH`, then click the status bar to refresh.
 
-</details>
-
-<details>
-<summary><strong>Project Structure, Development & Changelog</strong></summary>
+### Project Structure &amp; Development
 
 ```text
 cursor-usage-tracker/
@@ -229,7 +182,7 @@ cursor-usage-tracker/
 ├── tests/                  # 42 unit & fixture-driven regression tests
 ├── assets/                 # extension icon (referenced by package.json)
 └── docs/
-    ├── assets/             # dual-theme hero banners
+    ├── assets/             # hero banner and showcase visuals
     └── screenshots/        # status bar screenshot
 ```
 
